@@ -1,5 +1,7 @@
 package com.bootcamp.onlineschool.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -7,6 +9,7 @@ import java.util.Objects;
  * - Encapsulation
  * - Validation
  * - Object equality
+ * - Enrollment and waitlist management
  */
 public class Course {
     private String courseId;
@@ -15,6 +18,9 @@ public class Course {
     private String instructor;
     private int maxStudents;
     private int enrolledStudents;
+    private int maxCapacity = 30;
+    private List<Student> waitlist = new ArrayList<>();
+    private List<Student> enrolledList = new ArrayList<>();
     
     public Course(String courseId, String courseName, int credits, String instructor, int maxStudents) {
         this.courseId = courseId;
@@ -75,6 +81,69 @@ public class Course {
     
     public void setInstructor(String instructor) {
         this.instructor = instructor;
+    }
+
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
+
+    public void setMaxCapacity(int maxCapacity) {
+        this.maxCapacity = maxCapacity;
+    }
+
+    /**
+     * Enrolls a student if not null, not already enrolled, and the course is not full.
+     *
+     * @param student the student to enroll
+     * @return true if enrolled, false if null, duplicate, or course is full
+     */
+    public boolean enrollStudent(Student student) {
+        if (student == null || enrolledList.contains(student) || isFull()) {
+            return false;
+        }
+        enrolledList.add(student);
+        enrolledStudents++;
+        return true;
+    }
+
+    /**
+     * Drops an enrolled student, promoting the first waitlisted student (FIFO) if any.
+     *
+     * @param student the student to drop
+     * @return true if the student was enrolled or waitlisted and removed
+     */
+    public boolean dropStudent(Student student) {
+        if (enrolledList.remove(student)) {
+            enrolledStudents--;
+            if (!waitlist.isEmpty()) {
+                Student next = waitlist.remove(0);
+                enrolledList.add(next);
+                enrolledStudents++;
+            }
+            return true;
+        }
+        return waitlist.remove(student);
+    }
+
+    /**
+     * Adds a student to the waitlist if not null, not already enrolled or waitlisted.
+     *
+     * @param student the student to waitlist
+     * @return true if added to the waitlist, false otherwise
+     */
+    public boolean addToWaitlist(Student student) {
+        if (student == null || enrolledList.contains(student) || waitlist.contains(student)) {
+            return false;
+        }
+        return waitlist.add(student);
+    }
+
+    public List<Student> getWaitlist() {
+        return new ArrayList<>(waitlist);
+    }
+
+    public List<Student> getEnrolledList() {
+        return new ArrayList<>(enrolledList);
     }
     
     @Override
